@@ -1,0 +1,106 @@
+@model IEnumerable<FourThreadz_group_project.Models.Product>
+@{
+    ViewData["Title"] = "Manage Products";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-box me-2"></i>Manage Products</h1>
+                <a asp-controller="Admin" asp-action="CreateProduct" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Add New Product
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>All Products</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Date Added</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@(string.IsNullOrEmpty(product.ImageURL) ? "/images/placeholder.jpg" : product.ImageURL)" 
+                                             class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;" 
+                                             alt="@product.ProductName">
+                                    </td>
+                                    <td>
+                                        <strong>@product.ProductName</strong>
+                                        <br>
+                                        <small class="text-muted">@product.ShortDescription</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">@product.Category.CategoryName</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-primary">$@product.Price.ToString("F2")</span>
+                                    </td>
+                                    <td>
+                                        @if (product.StockQuantity > 10)
+                                        {
+                                            <span class="badge bg-success">@product.StockQuantity</span>
+                                        }
+                                        else if (product.StockQuantity > 0)
+                                        {
+                                            <span class="badge bg-warning">@product.StockQuantity</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Out of Stock</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@product.DateAdded.ToString("MMM dd, yyyy")</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@product.ProductID" 
+                                               class="btn btn-outline-warning btn-sm" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-controller="Admin" asp-action="DeleteProduct" asp-route-id="@product.ProductID" 
+                                               class="btn btn-outline-danger btn-sm" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-box fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No products found</h4>
+                    <p class="text-muted">Start by adding your first product!</p>
+                    <a asp-controller="Admin" asp-action="CreateProduct" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add First Product
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div> 

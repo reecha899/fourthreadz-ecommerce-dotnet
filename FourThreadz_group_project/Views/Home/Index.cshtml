@@ -1,0 +1,185 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Welcome to FourThreadz</h1>
+                <p class="lead mb-4">Discover the latest fashion trends for men, women, and children. Quality clothing at affordable prices.</p>
+                <div class="d-flex gap-3">
+                    <a asp-controller="Home" asp-action="Shop" class="btn btn-light btn-lg">
+                        <i class="fas fa-shopping-bag me-2"></i>Shop Now
+                    </a>
+                    <a asp-controller="Home" asp-action="Contact" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-envelope me-2"></i>Contact Us
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-tshirt" style="font-size: 15rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Products -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Featured Products</h2>
+            <div class="row">
+                @foreach (var product in ViewBag.FeaturedProducts)
+                {
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card product-card h-100">
+                            <img src="@(string.IsNullOrEmpty(product.ImageURL) ? "/images/placeholder.jpg" : product.ImageURL)" 
+                                 class="card-img-top" alt="@product.ProductName">
+                            <div class="card-body d-flex flex-column">
+                                <span class="category-badge mb-2">@product.Category.CategoryName</span>
+                                <h5 class="card-title">@product.ProductName</h5>
+                                <p class="card-text flex-grow-1">@product.ShortDescription</p>
+                                <div class="product-price">$@product.Price.ToString("F2")</div>
+                                <div class="d-flex gap-2">
+                                    <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@product.ProductID" 
+                                       class="btn btn-outline-primary flex-fill">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </a>
+                                    @if (User.Identity?.IsAuthenticated == true)
+                                    {
+                                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="flex-fill">
+                                            <input type="hidden" name="productId" value="@product.ProductID" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary flex-fill">
+                                            <i class="fas fa-sign-in-alt me-1"></i>Login to Buy
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4">
+                <a asp-controller="Home" asp-action="Shop" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-bag me-2"></i>View All Products
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Why Choose FourThreadz?</h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Fast Shipping</h5>
+                    <p class="card-text">Free shipping on orders over $50. Quick delivery to your doorstep.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-medal fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Quality Guarantee</h5>
+                    <p class="card-text">Premium quality clothing that lasts. 30-day return policy.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-dollar-sign fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Best Prices</h5>
+                    <p class="card-text">Competitive prices on all our products. Great value for money.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-headset fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">24/7 Support</h5>
+                    <p class="card-text">Customer support available around the clock. We're here to help.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Shop by Category</h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-male fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Men's Clothing</h5>
+                    <p class="card-text">Stylish and comfortable clothing for men of all ages.</p>
+                    <a asp-controller="Home" asp-action="Shop" asp-route-categoryId="1" class="btn btn-outline-primary">
+                        Shop Men
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-female fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Women's Clothing</h5>
+                    <p class="card-text">Elegant and trendy fashion for women who love style.</p>
+                    <a asp-controller="Home" asp-action="Shop" asp-route-categoryId="2" class="btn btn-outline-primary">
+                        Shop Women
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-baby fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Children's Clothing</h5>
+                    <p class="card-text">Cute and comfortable clothing for kids of all ages.</p>
+                    <a asp-controller="Home" asp-action="Shop" asp-route-categoryId="3" class="btn btn-outline-primary">
+                        Shop Kids
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-gem fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Accessories</h5>
+                    <p class="card-text">Complete your look with our stylish accessories.</p>
+                    <a asp-controller="Home" asp-action="Shop" asp-route-categoryId="4" class="btn btn-outline-primary">
+                        Shop Accessories
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

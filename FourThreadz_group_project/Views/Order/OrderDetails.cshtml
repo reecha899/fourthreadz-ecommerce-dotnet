@@ -1,0 +1,115 @@
+@model FourThreadz_group_project.Models.Order
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-shopping-cart me-2"></i>Order Details</h1>
+                <a asp-controller="Order" asp-action="MyOrders" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to My Orders
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Order Items</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.OrderItems.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderItems)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="@(string.IsNullOrEmpty(item.Product.ImageURL) ? "/images/placeholder.jpg" : item.Product.ImageURL)" 
+                                                         class="img-thumbnail me-3" style="width: 50px; height: 50px; object-fit: cover;" 
+                                                         alt="@item.Product.ProductName">
+                                                    <div>
+                                                        <strong>@item.Product.ProductName</strong>
+                                                        <br>
+                                                        <small class="text-muted">@item.Product.Category.CategoryName</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>$@item.Price.ToString("F2")</td>
+                                            <td>@item.Quantity</td>
+                                            <td><strong>$@((item.Price * item.Quantity).ToString("F2"))</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No items found for this order.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Order Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Order ID:</strong> #@Model.OrderID
+                    </div>
+                    <div class="mb-3">
+                        <strong>Order Date:</strong> @Model.OrderDate.ToString("MMM dd, yyyy 'at' h:mm tt")
+                    </div>
+                    <div class="mb-3">
+                        <strong>Total Amount:</strong> 
+                        <span class="fw-bold text-primary fs-5">$@Model.TotalAmount.ToString("F2")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-shipping-fast me-2"></i>Shipping Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <strong>Address:</strong>
+                        <br>
+                        @Model.ShippingAddress
+                    </div>
+                    <div class="mb-2">
+                        <strong>City:</strong> @Model.ShipCity
+                    </div>
+                    <div class="mb-2">
+                        <strong>State:</strong> @Model.ShipState
+                    </div>
+                    <div class="mb-2">
+                        <strong>Zip Code:</strong> @Model.ShipZip
+                    </div>
+                    <div class="mb-2">
+                        <strong>Country:</strong> @Model.ShipCountry
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

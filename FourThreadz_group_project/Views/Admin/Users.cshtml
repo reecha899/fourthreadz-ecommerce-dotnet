@@ -1,0 +1,78 @@
+@model IEnumerable<FourThreadz_group_project.Models.User>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="admin-users-page">
+    <div class="container-fluid py-4 layout-main">
+        <div class="row">
+            <div class="col-12">
+                <h1><i class="fas fa-users me-2"></i>Manage Users</h1>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>All Users</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Address</th>
+                                    <th>Role</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@user.FullName</strong>
+                                        </td>
+                                        <td>@user.Email</td>
+                                        <td>
+                                            <small class="text-muted">@user.Address</small>
+                                        </td>
+                                        <td>
+                                            @if (user.Role == "Admin")
+                                            {
+                                                <span class="badge bg-danger">@user.Role</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary">@user.Role</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <small>@user.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                        </td>
+                                        <td>
+                                            <a href="mailto:@user.Email" class="btn btn-outline-primary btn-sm" title="Contact">
+                                                <i class="fas fa-envelope"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No users found</h4>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div> 

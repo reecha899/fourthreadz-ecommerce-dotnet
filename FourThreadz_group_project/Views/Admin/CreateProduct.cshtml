@@ -1,0 +1,169 @@
+@model FourThreadz_group_project.Models.Product
+@{
+    ViewData["Title"] = "Create Product";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus me-2"></i>Create New Product</h4>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.DebugInfo != null)
+                    {
+                        <div class="alert alert-info mb-3">
+                            <strong>Debug Info:</strong> @ViewBag.DebugInfo
+                        </div>
+                    }
+                    
+                    <form asp-action="CreateProduct" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="ProductName" class="form-label"></label>
+                                    <input asp-for="ProductName" class="form-control" placeholder="Enter product name" />
+                                    <span asp-validation-for="ProductName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="CategoryID" class="form-label"></label>
+                                    <select asp-for="CategoryID" class="form-select" asp-items="@(new SelectList(ViewBag.Categories, "CategoryID", "CategoryName"))">
+                                        <option value="">Select Category</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryID" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="ShortDescription" class="form-label"></label>
+                            <input asp-for="ShortDescription" class="form-control" placeholder="Enter short description" />
+                            <span asp-validation-for="ShortDescription" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="LongDescription" class="form-label"></label>
+                            <textarea asp-for="LongDescription" class="form-control" rows="4" placeholder="Enter detailed description"></textarea>
+                            <span asp-validation-for="LongDescription" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Price" class="form-label"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input asp-for="Price" class="form-control" placeholder="0.00" step="0.01" min="0" />
+                                    </div>
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="StockQuantity" class="form-label"></label>
+                                    <input asp-for="StockQuantity" class="form-control" placeholder="0" min="0" />
+                                    <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Image Upload Section - Required -->
+                        <div class="mb-4">
+                            <label class="form-label">Product Image <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="file" name="imageFile" class="form-control" accept="image/*" required />
+                                <button type="button" class="btn btn-outline-secondary" onclick="previewImage()">
+                                    <i class="fas fa-eye me-1"></i>Preview
+                                </button>
+                            </div>
+                            <small class="text-muted">Supported formats: JPG, PNG, GIF. Max size: 5MB. <strong>Image is required.</strong></small>
+                        </div>
+                        
+                        <!-- Image Preview -->
+                        <div id="imagePreview" class="mb-3" style="display: none;">
+                            <label class="form-label">Image Preview:</label>
+                            <div class="text-center">
+                                <img id="previewImg" src="" alt="Product Preview" class="img-fluid" style="max-height: 200px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" />
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Create Product
+                            </button>
+                            <a asp-controller="Admin" asp-action="Products" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Products
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        function previewImage() {
+            const fileInput = document.querySelector('input[name="imageFile"]');
+            const previewDiv = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImg');
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                
+                // Check file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    return;
+                }
+                
+                // Check file type
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewDiv.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Please select an image file first');
+            }
+        }
+        
+        // Auto-preview when file is selected
+        document.querySelector('input[name="imageFile"]').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                previewImage();
+            }
+        });
+        
+        // Clear preview when form is submitted
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // Debug: Log form data before submission
+            const formData = new FormData(this);
+            console.log('Form submission - Form data:');
+            for (let [key, value] of formData.entries()) {
+                console.log(`${key}: ${value}`);
+            }
+            
+            // Check category selection specifically
+            const categorySelect = document.querySelector('select[name="CategoryID"]');
+            console.log('Category selected:', categorySelect.value);
+            console.log('Category options:', Array.from(categorySelect.options).map(opt => `${opt.value}: ${opt.text}`));
+            
+            document.getElementById('imagePreview').style.display = 'none';
+        });
+    </script>
+} 

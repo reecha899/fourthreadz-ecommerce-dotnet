@@ -1,0 +1,295 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FourThreadz</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body class="layout-body">
+    <div class="layout-wrapper">
+        <header class="layout-header">
+            <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-primary border-bottom box-shadow mb-3">
+                <div class="container-fluid">
+                    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                    {
+                        <!-- ADMIN LOGO - Links to Admin Dashboard -->
+                        <a class="navbar-brand fw-bold" asp-controller="Admin" asp-action="Dashboard">
+                            <i class="fas fa-tshirt me-2"></i>FourThreadz
+                        </a>
+                    }
+                    else
+                    {
+                        <!-- CUSTOMER LOGO - Links to Home Page -->
+                        <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                            <i class="fas fa-tshirt me-2"></i>FourThreadz
+                        </a>
+                    }
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                        {
+                            <!-- ADMIN NAVIGATION - Only for Admin Users -->
+                            <ul class="navbar-nav flex-grow-1">
+                                <li class="nav-item">
+                                    <a class="nav-link text-warning fw-bold" asp-controller="Admin" asp-action="Dashboard">
+                                        <i class="fas fa-crown me-1"></i>Admin Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Products">
+                                        <i class="fas fa-box me-1"></i>Products
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Categories">
+                                        <i class="fas fa-tags me-1"></i>Categories
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Users">
+                                        <i class="fas fa-users me-1"></i>Users
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Orders">
+                                        <i class="fas fa-shopping-cart me-1"></i>Orders
+                                    </a>
+                                </li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <!-- CUSTOMER NAVIGATION - Only for Customer Users or Not Logged In -->
+                            <ul class="navbar-nav flex-grow-1">
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                        <i class="fas fa-home me-1"></i>Home
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Home" asp-action="Shop">
+                                        <i class="fas fa-shopping-bag me-1"></i>Shop
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Home" asp-action="Contact">
+                                        <i class="fas fa-envelope me-1"></i>Contact
+                                    </a>
+                                </li>
+                            </ul>
+                        }
+                        <ul class="navbar-nav">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <!-- ADMIN USER MENU -->
+                                    <li class="nav-item">
+                                        <span class="nav-link text-light">
+                                            <i class="fas fa-crown me-1"></i>@User.Identity.Name
+                                        </span>
+                                    </li>
+                                    <li class="nav-item">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            <button type="submit" class="nav-link btn btn-link p-0">
+                                                <i class="fas fa-sign-out-alt"></i>Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <!-- CUSTOMER USER MENU -->
+                                    <li class="nav-item">
+                                        <span class="nav-link text-light">
+                                            <i class="fas fa-user me-1"></i>@User.Identity.Name
+                                        </span>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link cart-link" asp-controller="Cart" asp-action="Index">
+                                            <i class="fas fa-shopping-cart"></i>Cart
+                                            <span class="cart-badge">0</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Order" asp-action="MyOrders">
+                                            <i class="fas fa-list"></i>Orders
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            <button type="submit" class="nav-link btn btn-link p-0">
+                                                <i class="fas fa-sign-out-alt"></i>Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Account" asp-action="Login">
+                                        <i class="fas fa-sign-in-alt me-1"></i>Login
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Account" asp-action="Register">
+                                        <i class="fas fa-user-plus me-1"></i>Register
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main role="main" class="layout-main">
+            @if (TempData["Message"] != null)
+            {
+                <div class="container mt-3">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>@TempData["Message"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="row">
+                        <div class="col-lg-4 col-md-6">
+                            <div class="footer-section">
+                                <div class="footer-brand">
+                                    <i class="fas fa-tshirt"></i>
+                                    <h5>FourThreadz</h5>
+                                </div>
+                                <p class="footer-description">Your one-stop destination for trendy and affordable fashion. Quality clothing for men, women, and children.</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-6">
+                            <div class="footer-section">
+                                <h5>Quick Links</h5>
+                                <ul class="footer-links">
+                                    <li><a href="/">Home</a></li>
+                                    <li><a href="/Home/Shop">Shop</a></li>
+                                    <li><a href="/Home/Contact">Contact</a></li>
+                                    <li><a href="/Account/Login">Login</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="footer-section">
+                                <h5>Contact Info</h5>
+                                <ul class="footer-contact">
+                                    <li><i class="fas fa-map-marker-alt"></i> 123 Fashion St, Style City</li>
+                                    <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                                    <li><i class="fas fa-envelope"></i> info@fourthreadz.com</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="footer-section">
+                                <h5>Follow Us</h5>
+                                <div class="footer-social">
+                                    <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                                    <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                                    <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer-divider"></div>
+                    <div class="footer-bottom">
+                        <p>&copy; 2024 FourThreadz. All rights reserved.</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Floating Action Buttons -->
+        <button class="floating-action-btn" title="Back to Top" onclick="scrollToTop()">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <button class="floating-action-btn secondary" title="Quick Cart" onclick="toggleQuickCart()">
+                <i class="fas fa-shopping-cart"></i>
+            </button>
+        }
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // Scroll to top functionality
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Toggle quick cart
+        function toggleQuickCart() {
+            // This could open a mini cart overlay
+            alert('Quick cart feature coming soon!');
+        }
+
+        // Show/hide floating action buttons based on scroll
+        window.addEventListener('scroll', function() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const floatingBtns = document.querySelectorAll('.floating-action-btn');
+            
+            floatingBtns.forEach(btn => {
+                if (scrollTop > 300) {
+                    btn.style.opacity = '1';
+                    btn.style.visibility = 'visible';
+                } else {
+                    btn.style.opacity = '0';
+                    btn.style.visibility = 'hidden';
+                }
+            });
+        });
+
+        // Add animation classes to elements as they come into view
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all product cards and other elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const elementsToAnimate = document.querySelectorAll('.product-card, .card, .hero-section');
+            elementsToAnimate.forEach(el => observer.observe(el));
+            
+            // Note: Dropdown functionality removed for admin users
+            // Admin navigation now shows email and logout directly in the navbar
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

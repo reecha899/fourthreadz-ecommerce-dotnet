@@ -1,0 +1,283 @@
+@model FourThreadz_group_project.ViewModels.PaginatedList<FourThreadz_group_project.Models.Product>
+@{
+    ViewData["Title"] = "Shop";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" asp-action="Shop">
+                        <!-- Category Filter -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Category</label>
+                            <select name="categoryId" class="form-select" onchange="this.form.submit()">
+                                <option value="">All Categories</option>
+                                @foreach (var category in ViewBag.Categories)
+                                {
+                                    <option value="@category.CategoryID">
+                                        @category.CategoryName
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Search Filter -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Search</label>
+                            <input type="text" name="searchString" class="form-control" placeholder="Search products..." 
+                                   value="@ViewBag.SearchString" onchange="this.form.submit()">
+                        </div>
+
+                        <!-- Price Range Filter -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Price Range</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" name="minPrice" class="form-control" placeholder="Min" 
+                                           value="@ViewBag.MinPrice" step="0.01" min="0">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="maxPrice" class="form-control" placeholder="Max" 
+                                           value="@ViewBag.MaxPrice" step="0.01" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Apply Filters Button -->
+                        <button type="submit" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-search me-1"></i>Apply Filters
+                        </button>
+
+                        <!-- Clear Filters -->
+                        <a asp-action="Shop" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-times me-1"></i>Clear Filters
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Shop Products</h2>
+                    <p class="text-muted mb-0">
+                        @Model.TotalCount product@(Model.TotalCount != 1 ? "s" : "") found
+                        @if (ViewBag.SelectedCategory != null || !string.IsNullOrEmpty(ViewBag.SearchString))
+                        {
+                            <span>with applied filters</span>
+                        }
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="setViewMode('grid')">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="setViewMode('list')">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Products -->
+            @if (Model.Items.Any())
+            {
+                <div class="row" id="productsGrid">
+                    @foreach (var product in Model.Items)
+                    {
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card product-card h-100">
+                                <img src="@(string.IsNullOrEmpty(product.ImageURL) ? "/images/placeholder.jpg" : product.ImageURL)" 
+                                     class="card-img-top" alt="@product.ProductName">
+                                <div class="card-body d-flex flex-column">
+                                    <span class="category-badge mb-2">@product.Category.CategoryName</span>
+                                    <h5 class="card-title">@product.ProductName</h5>
+                                    <p class="card-text flex-grow-1">@product.ShortDescription</p>
+                                    <div class="product-price">$@product.Price.ToString("F2")</div>
+                                    <div class="d-flex gap-2">
+                                        <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@product.ProductID" 
+                                           class="btn btn-outline-primary flex-fill">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </a>
+                                        @if (User.Identity?.IsAuthenticated == true)
+                                        {
+                                            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="flex-fill">
+                                                <input type="hidden" name="productId" value="@product.ProductID" />
+                                                <input type="hidden" name="quantity" value="1" />
+                                                <button type="submit" class="btn btn-primary w-100">
+                                                    <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Account" asp-action="Login" class="btn btn-primary flex-fill">
+                                                <i class="fas fa-sign-in-alt me-1"></i>Login to Buy
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- List View (Hidden by default) -->
+                <div class="d-none" id="productsList">
+                    @foreach (var product in Model.Items)
+                    {
+                        <div class="card product-card mb-3">
+                            <div class="row g-0">
+                                <div class="col-md-3">
+                                    <img src="@(string.IsNullOrEmpty(product.ImageURL) ? "/images/placeholder.jpg" : product.ImageURL)" 
+                                         class="img-fluid rounded-start h-100" style="object-fit: cover;" alt="@product.ProductName">
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-8">
+                                                <span class="category-badge mb-2">@product.Category.CategoryName</span>
+                                                <h5 class="card-title">@product.ProductName</h5>
+                                                <p class="card-text">@product.ShortDescription</p>
+                                                <div class="product-price">$@product.Price.ToString("F2")</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="d-flex flex-column gap-2">
+                                                    <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@product.ProductID" 
+                                                       class="btn btn-outline-primary">
+                                                        <i class="fas fa-eye me-1"></i>View Details
+                                                    </a>
+                                                    @if (User.Identity?.IsAuthenticated == true)
+                                                    {
+                                                        <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                                            <input type="hidden" name="productId" value="@product.ProductID" />
+                                                            <input type="hidden" name="quantity" value="1" />
+                                                            <button type="submit" class="btn btn-primary w-100">
+                                                                <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">
+                                                            <i class="fas fa-sign-in-alt me-1"></i>Login to Buy
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No products found</h4>
+                    <p class="text-muted">Try adjusting your filters or search terms</p>
+                    <a asp-action="Shop" class="btn btn-primary">
+                        <i class="fas fa-times me-1"></i>Clear All Filters
+                    </a>
+                </div>
+            }
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-center mt-4">
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="text-center">
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                Showing page @Model.PageIndex of @Model.TotalPages 
+                                (@Model.Items.Count() of @Model.TotalCount products)
+                            </small>
+                        </div>
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination">
+                                @if (Model.HasPreviousPage)
+                                {
+                                    <li class="page-item">
+                                        <a asp-action="Shop" asp-route-page="@(Model.PageIndex - 1)" asp-route-categoryId="@ViewBag.SelectedCategory" 
+                                           asp-route-searchString="@ViewBag.SearchString" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" 
+                                           class="page-link">Previous</a>
+                                    </li>
+                                }
+                                @for (int i = 1; i <= Model.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                                        <a asp-action="Shop" asp-route-page="@i" asp-route-categoryId="@ViewBag.SelectedCategory" 
+                                           asp-route-searchString="@ViewBag.SearchString" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" 
+                                           class="page-link">@i</a>
+                                    </li>
+                                }
+                                @if (Model.HasNextPage)
+                                {
+                                    <li class="page-item">
+                                        <a asp-action="Shop" asp-route-page="@(Model.PageIndex + 1)" asp-route-categoryId="@ViewBag.SelectedCategory" 
+                                           asp-route-searchString="@ViewBag.SearchString" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" 
+                                           class="page-link">Next</a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // View mode switching functionality
+        function setViewMode(mode) {
+            const gridView = document.getElementById('productsGrid');
+            const listView = document.getElementById('productsList');
+            
+            if (mode === 'grid') {
+                gridView.classList.remove('d-none');
+                listView.classList.add('d-none');
+                localStorage.setItem('viewMode', 'grid');
+            } else {
+                gridView.classList.add('d-none');
+                listView.classList.remove('d-none');
+                localStorage.setItem('viewMode', 'list');
+            }
+        }
+
+        // Load saved view mode preference
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedMode = localStorage.getItem('viewMode') || 'grid';
+            setViewMode(savedMode);
+        });
+
+        // Enhanced pagination functionality
+        function enhancePagination() {
+            const paginationLinks = document.querySelectorAll('.pagination .page-link');
+            paginationLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Add loading state
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    this.classList.add('disabled');
+                });
+            });
+        }
+
+        // Initialize enhanced features
+        document.addEventListener('DOMContentLoaded', function() {
+            enhancePagination();
+        });
+    </script>
+} 

@@ -1,0 +1,69 @@
+@{
+    ViewData["Title"] = "Debug Info";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="fas fa-bug me-2"></i>User Debug Information</h4>
+                </div>
+                <div class="card-body">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>User Details</h5>
+                                <p><strong>Username:</strong> @ViewBag.UserName</p>
+                                <p><strong>Is Admin:</strong> <span class="badge @(ViewBag.IsAdmin ? "bg-success" : "bg-danger")">@ViewBag.IsAdmin</span></p>
+                                <p><strong>Roles:</strong> @(string.IsNullOrEmpty(ViewBag.Roles) ? "None" : ViewBag.Roles)</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>All Claims</h5>
+                                <ul class="list-group">
+                                    @foreach (var claim in ViewBag.AllClaims)
+                                    {
+                                        <li class="list-group-item">@claim</li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="text-center">
+                            @if (ViewBag.IsAdmin)
+                            {
+                                <div class="alert alert-success">
+                                    <h4><i class="fas fa-check-circle me-2"></i>Admin Access Confirmed!</h4>
+                                    <p>You have admin privileges. You should see the Admin Panel in the navigation.</p>
+                                    <a href="/Admin/Dashboard" class="btn btn-success">
+                                        <i class="fas fa-tachometer-alt me-2"></i>Go to Admin Dashboard
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <h4><i class="fas fa-exclamation-triangle me-2"></i>Admin Access Not Found</h4>
+                                    <p>You are logged in but don't have admin privileges. This might be a role assignment issue.</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <h4><i class="fas fa-info-circle me-2"></i>Not Logged In</h4>
+                            <p>Please log in to see your user information.</p>
+                            <a href="/Account/Login" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

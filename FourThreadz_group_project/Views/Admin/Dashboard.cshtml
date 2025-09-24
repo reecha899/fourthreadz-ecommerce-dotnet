@@ -1,0 +1,286 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="admin-dashboard">
+    <!-- Header Section -->
+    <div class="dashboard-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="dashboard-title">
+                        <i class="fas fa-tachometer-alt me-3"></i>
+                        Admin Dashboard
+                    </h1>
+                    <p class="dashboard-subtitle">Welcome back! Here's what's happening with your store today.</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="current-time">
+                        <i class="fas fa-clock me-2"></i>
+                        <span id="currentTime"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="container-fluid">
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="stat-card users-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 class="stat-number">@ViewBag.TotalUsers</h3>
+                            <p class="stat-label">Total Users</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up text-success"></i>
+                                <span class="text-success">+12%</span>
+                                <span class="text-muted">from last month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="stat-card products-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 class="stat-number">@ViewBag.TotalProducts</h3>
+                            <p class="stat-label">Total Products</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up text-success"></i>
+                                <span class="text-success">+8%</span>
+                                <span class="text-muted">from last month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="stat-card orders-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 class="stat-number">@ViewBag.TotalOrders</h3>
+                            <p class="stat-label">Total Orders</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up text-success"></i>
+                                <span class="text-success">+15%</span>
+                                <span class="text-muted">from last month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="stat-card revenue-card">
+                    <div class="stat-card-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 class="stat-number">$@ViewBag.TotalRevenue.ToString("F2")</h3>
+                            <p class="stat-label">Total Revenue</p>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up text-success"></i>
+                                <span class="text-success">+23%</span>
+                                <span class="text-muted">from last month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-bolt me-2"></i>Quick Actions</h2>
+                        <p>Manage your store efficiently with these quick access tools</p>
+                    </div>
+                    <div class="section-body">
+                        <div class="row g-4">
+                            <div class="col-lg-3 col-md-6">
+                                <a asp-controller="Admin" asp-action="Products" class="quick-action-card">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    <h4>Manage Products</h4>
+                                    <p>Add, edit, or remove products from your inventory</p>
+                                    <div class="quick-action-arrow">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6">
+                                <a asp-controller="Admin" asp-action="Categories" class="quick-action-card">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-tags"></i>
+                                    </div>
+                                    <h4>Manage Categories</h4>
+                                    <p>Organize your products into logical categories</p>
+                                    <div class="quick-action-arrow">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6">
+                                <a asp-controller="Admin" asp-action="Orders" class="quick-action-card">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <h4>View Orders</h4>
+                                    <p>Monitor and manage customer orders</p>
+                                    <div class="quick-action-arrow">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6">
+                                <a asp-controller="Admin" asp-action="Users" class="quick-action-card">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <h4>Manage Users</h4>
+                                    <p>View and manage registered user accounts</p>
+                                    <div class="quick-action-arrow">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line me-2"></i>Sales Analytics</h2>
+                        <p>Track your store's performance over time</p>
+                    </div>
+                    <div class="section-body">
+                        <div class="analytics-placeholder">
+                            <div class="analytics-chart">
+                                <i class="fas fa-chart-area fa-4x text-primary mb-3"></i>
+                                <h4>Sales Chart</h4>
+                                <p class="text-muted">Interactive sales analytics chart will be displayed here</p>
+                                <div class="chart-stats">
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <div class="chart-stat">
+                                                <h5 class="text-primary">$@ViewBag.TotalRevenue.ToString("F2")</h5>
+                                                <small>Total Revenue</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="chart-stat">
+                                                <h5 class="text-success">@ViewBag.TotalOrders</h5>
+                                                <small>Total Orders</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="chart-stat">
+                                                <h5 class="text-info">@ViewBag.TotalProducts</h5>
+                                                <small>Products Sold</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-clock me-2"></i>Recent Activity</h2>
+                        <p>Latest updates from your store</p>
+                    </div>
+                    <div class="section-body">
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-shopping-cart text-success"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6>New Order Received</h6>
+                                    <p class="text-muted">Order #@(ViewBag.TotalOrders + 1000) was placed</p>
+                                    <small class="text-muted">2 minutes ago</small>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-user-plus text-primary"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6>New User Registration</h6>
+                                    <p class="text-muted">A new customer joined your store</p>
+                                    <small class="text-muted">15 minutes ago</small>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-box text-warning"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6>Product Updated</h6>
+                                    <p class="text-muted">Product inventory was updated</p>
+                                    <small class="text-muted">1 hour ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <a asp-controller="Admin" asp-action="Orders" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-2"></i>View All Activity
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Update current time
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { 
+            hour12: true, 
+            hour: '2-digit', 
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        document.getElementById('currentTime').textContent = timeString;
+    }
+    
+    // Update time every second
+    setInterval(updateTime, 1000);
+    updateTime(); // Initial call
+</script> 
